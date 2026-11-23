@@ -6,7 +6,6 @@ using ExileCore.PoEMemory.Components;
 using ExileCore.PoEMemory.MemoryObjects;
 using ExileCore.Shared.Enums;
 using ExileCore.Shared.Helpers;
-using ImGuiNET;
 using Vector2N = System.Numerics.Vector2;
 using Vector3N = System.Numerics.Vector3;
 
@@ -108,7 +107,7 @@ public class SimonSaysWhat : BaseSettingsPlugin<SimonSaysWhatSettings>
         _sequence.Clear();
         _replayStep = 0;
 
-        var rawName = area?.Area?.RawName;
+        var rawName = area?.Area?.Id;
         _isMavenArena = rawName != null && rawName.Contains("Maven", StringComparison.OrdinalIgnoreCase);
     }
 
@@ -602,7 +601,7 @@ public class SimonSaysWhat : BaseSettingsPlugin<SimonSaysWhatSettings>
         }
 
         if (allValid)
-            drawList.AddConvexPolyFilled(ref polyPoints[0], polyPoints.Length, color);
+            drawList.AddConvexPolyFilled(in polyPoints[0], polyPoints.Length, color);
     }
 
     private static void DrawSectorWedgeOutline(ImDrawListPtr drawList, Camera camera,
@@ -633,7 +632,7 @@ public class SimonSaysWhat : BaseSettingsPlugin<SimonSaysWhatSettings>
         color = color | 0xFF000000;
 
         if (allValid)
-            drawList.AddPolyline(ref polyPoints[0], polyPoints.Length, color, ImDrawFlags.None, thickness);
+            StrokePolyline(drawList, polyPoints, color, thickness);
     }
 
     private void DrawSectorWedgeOnMap(ImDrawListPtr drawList, float tileRotation, float radius,
@@ -656,7 +655,7 @@ public class SimonSaysWhat : BaseSettingsPlugin<SimonSaysWhatSettings>
             polyPoints[i + 1] = GridToMapPos(offsetGrid, playerGridPos, playerRender);
         }
 
-        drawList.AddConvexPolyFilled(ref polyPoints[0], polyPoints.Length, color);
+        drawList.AddConvexPolyFilled(in polyPoints[0], polyPoints.Length, color);
     }
 
     private void DrawSectorWedgeOnMapOutline(ImDrawListPtr drawList, float tileRotation, float radius,
@@ -683,7 +682,13 @@ public class SimonSaysWhat : BaseSettingsPlugin<SimonSaysWhatSettings>
 
         color = color | 0xFF000000;
 
-        drawList.AddPolyline(ref polyPoints[0], polyPoints.Length, color, ImDrawFlags.None, thickness);
+        StrokePolyline(drawList, polyPoints, color, thickness);
+    }
+
+    private static void StrokePolyline(ImDrawListPtr drawList, Vector2N[] points, uint color, float thickness)
+    {
+        for (int i = 0; i < points.Length - 1; i++)
+            drawList.AddLine(points[i], points[i + 1], color, thickness);
     }
 
     private Vector2N GridToMapPos(Vector2N gridPos, Vector2N playerGridPos, Render playerRender)
